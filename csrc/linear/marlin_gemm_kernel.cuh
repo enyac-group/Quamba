@@ -598,7 +598,9 @@ __global__ void Marlin(
     if (output_transpose) {
       // We will read vertically in shared memory
       d_sh_rd_delta = 8 * d_sh_stride * (threads / (2 * thread_n_blocks));
-      d_sh_rd = d_sh_stride * (threadIdx.x / (2 * thread_n_blocks * 8)) + (threadIdx.x % (2 * thread_n_blocks * 8));
+      // Match d_gl_wr's row vector and column; d_sh_rd is in half elements.
+      d_sh_rd = (threadIdx.x % (threads / (2 * thread_n_blocks * 8))) * 8 * (d_sh_stride * 8)
+                    + threadIdx.x / (threads / (2 * thread_n_blocks * 8));
     } else {
       d_sh_rd_delta = d_sh_stride * (threads / (2 * thread_n_blocks));
       d_sh_rd = d_sh_stride * (threadIdx.x / (2 * thread_n_blocks)) + (threadIdx.x % (2 * thread_n_blocks));
